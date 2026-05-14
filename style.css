@@ -1,0 +1,1201 @@
+/* ==================== 全局样式初始化 ==================== */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+/* ==================== 游戏容器样式 ==================== */
+body {
+    overflow: hidden;
+    background: #1a1a2e;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    user-select: none;
+}
+
+#gameCanvas {
+    display: block;
+    cursor: none;
+}
+
+/* ==================== UI层叠容器 ==================== */
+.ui-layer {
+    position: fixed;
+    pointer-events: none;
+}
+
+/* ==================== 顶部信息栏样式 ==================== */
+.top-bar {
+    top: 0;
+    left: 0;
+    right: 0;
+    padding: 15px 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    background: linear-gradient(to bottom, rgba(0, 0, 0, 0.7) 0%, rgba(0, 0, 0, 0) 100%);
+}
+
+/* ==================== 分数显示样式 ==================== */
+.score-panel {
+    background: rgba(0, 0, 0, 0.6);
+    border-radius: 12px;
+    padding: 15px 25px;
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
+}
+
+.score-label {
+    font-size: 12px;
+    color: rgba(255, 255, 255, 0.6);
+    margin-bottom: 5px;
+}
+
+.score-value {
+    font-size: 32px;
+    font-weight: bold;
+    color: #fff;
+    text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+}
+
+.mass-display {
+    font-size: 12px;
+    color: rgba(255, 255, 255, 0.6);
+    margin-top: 5px;
+}
+
+/* ==================== 排行榜样式 ==================== */
+.ranking-panel {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    background: rgba(0, 0, 0, 0.7);
+    border-radius: 12px;
+    padding: 15px;
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    min-width: 180px;
+    z-index: 60;
+    cursor: pointer;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.ranking-panel:hover {
+    transform: scale(1.02);
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.5);
+}
+
+.ranking-title {
+    font-size: 14px;
+    font-weight: bold;
+    color: #ff6b6b;
+    margin-bottom: 10px;
+    padding-bottom: 5px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.ranking-item {
+    display: flex;
+    align-items: center;
+    padding: 5px 0;
+    font-size: 13px;
+    color: #fff;
+}
+
+.ranking-position {
+    width: 25px;
+    font-weight: bold;
+    color: #feca57;
+}
+
+.ranking-color {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    margin-right: 10px;
+}
+
+.ranking-name {
+    flex: 1;
+    text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.5);
+}
+
+.ranking-score {
+    font-weight: bold;
+    color: #4ecdc4;
+    font-family: 'Consolas', monospace;
+}
+
+/* ==================== 小地图样式 ==================== */
+.minimap-container {
+    position: fixed;
+    top: 20px;
+    right: 220px;
+    background: rgba(0, 0, 0, 0.7);
+    border-radius: 12px;
+    padding: 10px;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    backdrop-filter: blur(10px);
+    z-index: 50;
+}
+
+#minimapCanvas {
+    display: block;
+    border-radius: 8px;
+    width: 180px;
+    height: 180px;
+}
+
+/* ==================== 控制提示样式 ==================== */
+.controls-hint {
+    position: fixed;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    gap: 20px;
+    background: rgba(0, 0, 0, 0.7);
+    border-radius: 25px;
+    padding: 10px 20px;
+    backdrop-filter: blur(10px);
+    z-index: 50;
+}
+
+.control-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: rgba(255, 255, 255, 0.8);
+    font-size: 12px;
+}
+
+.key-badge {
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    border-radius: 6px;
+    padding: 4px 10px;
+    font-family: 'Consolas', monospace;
+    font-size: 11px;
+    min-width: 40px;
+    text-align: center;
+}
+
+/* ==================== 游戏结束界面样式 ==================== */
+.game-over-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.85);
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+}
+
+.game-over-content {
+    text-align: center;
+}
+
+.game-over-title {
+    font-size: 48px;
+    font-weight: bold;
+    color: #fff;
+    text-shadow: 3px 3px 6px rgba(0, 0, 0, 0.8);
+    margin-bottom: 20px;
+}
+
+.game-over-stats {
+    font-size: 24px;
+    color: #fff;
+    text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.8);
+    margin-bottom: 30px;
+}
+
+.restart-btn {
+    padding: 15px 40px;
+    font-size: 18px;
+    font-weight: bold;
+    color: #fff;
+    background: linear-gradient(135deg, #ff6b6b 0%, #ee5a5a 100%);
+    border: none;
+    border-radius: 30px;
+    cursor: pointer;
+    box-shadow: 0 4px 20px rgba(255, 107, 107, 0.4);
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.restart-btn:hover {
+    transform: scale(1.05);
+    box-shadow: 0 6px 30px rgba(255, 107, 107, 0.6);
+}
+
+/* 游戏结束按钮容器 */
+.game-over-buttons {
+    display: flex;
+    gap: 15px;
+    margin-top: 30px;
+    justify-content: center;
+}
+
+/* 返回主页按钮 */
+.home-btn {
+    padding: 15px 40px;
+    font-size: 18px;
+    font-weight: bold;
+    color: #fff;
+    background: linear-gradient(135deg, #6c757d 0%, #495057 100%);
+    border: none;
+    border-radius: 30px;
+    cursor: pointer;
+    box-shadow: 0 4px 20px rgba(108, 117, 125, 0.4);
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.home-btn:hover {
+    transform: scale(1.05);
+    box-shadow: 0 6px 30px rgba(108, 117, 125, 0.6);
+}
+
+/* ==================== 登录界面样式 ==================== */
+.login-overlay,
+.register-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 2000;
+    transition: opacity 0.3s ease;
+}
+
+.login-overlay.hidden,
+.register-overlay.hidden {
+    opacity: 0;
+    pointer-events: none;
+}
+
+.login-container {
+    width: 100%;
+    max-width: 420px;
+    padding: 20px;
+}
+
+.login-card {
+    background: rgba(255, 255, 255, 0.05);
+    backdrop-filter: blur(20px);
+    border-radius: 20px;
+    padding: 40px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.4);
+}
+
+.login-logo {
+    text-align: center;
+    margin-bottom: 30px;
+}
+
+.logo-icon {
+    width: 80px;
+    height: 80px;
+    margin: 0 auto 20px;
+    background: linear-gradient(135deg, #ff6b6b, #4ecdc4);
+    border-radius: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 36px;
+    box-shadow: 0 8px 30px rgba(255, 107, 107, 0.3);
+}
+
+.logo-title {
+    font-size: 28px;
+    font-weight: bold;
+    color: #fff;
+    margin-bottom: 8px;
+}
+
+.logo-subtitle {
+    font-size: 14px;
+    color: rgba(255, 255, 255, 0.6);
+}
+
+/* 表单样式 */
+.form-group {
+    margin-bottom: 20px;
+}
+
+.form-label {
+    display: block;
+    font-size: 13px;
+    color: rgba(255, 255, 255, 0.8);
+    margin-bottom: 8px;
+    padding-left: 4px;
+}
+
+.input-wrapper {
+    position: relative;
+}
+
+.form-input {
+    width: 100%;
+    height: 48px;
+    padding: 0 16px;
+    padding-right: 48px;
+    background: rgba(255, 255, 255, 0.08);
+    border: 2px solid rgba(255, 255, 255, 0.1);
+    border-radius: 12px;
+    color: #fff;
+    font-size: 15px;
+    transition: all 0.3s ease;
+    outline: none;
+}
+
+.form-input:focus {
+    border-color: #ff6b6b;
+    box-shadow: 0 0 0 3px rgba(255, 107, 107, 0.1);
+}
+
+.form-input.error {
+    border-color: #e74c3c;
+}
+
+.form-input::placeholder {
+    color: rgba(255, 255, 255, 0.4);
+}
+
+.input-icon {
+    position: absolute;
+    right: 16px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 20px;
+    height: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    color: rgba(255, 255, 255, 0.4);
+    transition: color 0.3s ease;
+    font-size: 16px;
+}
+
+.input-icon:hover {
+    color: rgba(255, 255, 255, 0.8);
+}
+
+.error-text {
+    display: block;
+    font-size: 12px;
+    color: #e74c3c;
+    margin-top: 6px;
+    padding-left: 4px;
+    opacity: 0;
+    height: 0;
+    transition: all 0.3s ease;
+}
+
+.error-text.show {
+    opacity: 1;
+    height: auto;
+}
+
+/* 表单选项 */
+.form-options {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 24px;
+}
+
+.remember-me {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    font-size: 13px;
+    color: rgba(255, 255, 255, 0.8);
+}
+
+.checkbox {
+    display: none;
+}
+
+.checkmark {
+    width: 18px;
+    height: 18px;
+    border: 2px solid rgba(255, 255, 255, 0.3);
+    border-radius: 5px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.3s ease;
+    position: relative;
+}
+
+.checkbox:checked+.checkmark {
+    background: #ff6b6b;
+    border-color: #ff6b6b;
+}
+
+.checkbox:checked+.checkmark::after {
+    content: '✓';
+    color: white;
+    font-size: 12px;
+    font-weight: bold;
+}
+
+.forgot-link {
+    font-size: 13px;
+    color: #ff6b6b;
+    text-decoration: none;
+    transition: color 0.3s ease;
+}
+
+.forgot-link:hover {
+    color: #4ecdc4;
+}
+
+/* 登录按钮 */
+.login-btn {
+    width: 100%;
+    height: 52px;
+    background: linear-gradient(135deg, #ff6b6b, #ee5a5a);
+    border: none;
+    border-radius: 12px;
+    color: white;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.login-btn:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 30px rgba(255, 107, 107, 0.4);
+}
+
+.login-btn:active:not(:disabled) {
+    transform: translateY(0);
+}
+
+.login-btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.loading-spinner {
+    display: none;
+    width: 24px;
+    height: 24px;
+    border: 2px solid rgba(255, 255, 255, 0.3);
+    border-top-color: white;
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+}
+
+.login-btn.loading .btn-text {
+    display: none;
+}
+
+.login-btn.loading .loading-spinner {
+    display: block;
+}
+
+@keyframes spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+/* 注册区域 */
+.register-section {
+    text-align: center;
+    margin-top: 24px;
+    font-size: 14px;
+    color: rgba(255, 255, 255, 0.6);
+}
+
+.register-link {
+    color: #ff6b6b;
+    text-decoration: none;
+    font-weight: bold;
+    transition: color 0.3s ease;
+    margin-left: 5px;
+}
+
+.register-link:hover {
+    color: #4ecdc4;
+}
+
+/* 登录状态 */
+.login-status {
+    margin-top: 15px;
+    padding: 10px 15px;
+    border-radius: 8px;
+    font-size: 13px;
+    text-align: center;
+    opacity: 0;
+    height: 0;
+    overflow: hidden;
+    transition: all 0.3s ease;
+}
+
+.login-status.show {
+    opacity: 1;
+    height: auto;
+}
+
+.login-status.success {
+    background: rgba(46, 204, 113, 0.2);
+    color: #2ecc71;
+    border: 1px solid rgba(46, 204, 113, 0.3);
+}
+
+.login-status.error {
+    background: rgba(231, 76, 60, 0.2);
+    color: #e74c3c;
+    border: 1px solid rgba(231, 76, 60, 0.3);
+}
+
+/* ==================== 开始游戏界面样式 ==================== */
+.start-game-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1500;
+    transition: opacity 0.5s ease;
+}
+
+.start-game-overlay.hidden {
+    opacity: 0;
+    pointer-events: none;
+}
+
+.start-game-container {
+    width: 100%;
+    max-width: 420px;
+    padding: 20px;
+}
+
+.start-game-card {
+    background: rgba(255, 255, 255, 0.05);
+    backdrop-filter: blur(20px);
+    border-radius: 20px;
+    padding: 40px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.4);
+}
+
+.welcome-section {
+    text-align: center;
+    margin-bottom: 30px;
+}
+
+.logo-icon.large {
+    width: 100px;
+    height: 100px;
+    margin: 0 auto 20px;
+    background: linear-gradient(135deg, #ff6b6b, #4ecdc4);
+    border-radius: 25px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 42px;
+    box-shadow: 0 10px 40px rgba(255, 107, 107, 0.3);
+}
+
+.welcome-title {
+    font-size: 32px;
+    font-weight: bold;
+    color: #fff;
+    margin-bottom: 8px;
+}
+
+.welcome-subtitle {
+    font-size: 14px;
+    color: rgba(255, 255, 255, 0.6);
+    margin-bottom: 10px;
+}
+
+.welcome-username {
+    font-size: 16px;
+    color: #4ecdc4;
+    font-weight: bold;
+}
+
+.game-info {
+    background: rgba(255, 255, 255, 0.03);
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 30px;
+}
+
+.game-info h3 {
+    font-size: 16px;
+    color: #ff6b6b;
+    margin-bottom: 15px;
+    font-weight: bold;
+}
+
+.game-info ul {
+    list-style: none;
+    padding: 0;
+}
+
+.game-info li {
+    font-size: 14px;
+    color: rgba(255, 255, 255, 0.8);
+    padding: 8px 0;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.game-info li:last-child {
+    border-bottom: none;
+}
+
+.start-btn {
+    width: 100%;
+    height: 56px;
+    background: linear-gradient(135deg, #ff6b6b, #ee5a5a);
+    border: none;
+    border-radius: 14px;
+    color: white;
+    font-size: 18px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    box-shadow: 0 8px 30px rgba(255, 107, 107, 0.3);
+}
+
+.start-btn:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 12px 40px rgba(255, 107, 107, 0.4);
+}
+
+.start-btn:active {
+    transform: translateY(-1px);
+}
+
+.start-btn .arrow {
+    font-size: 22px;
+    transition: transform 0.3s ease;
+}
+
+.start-btn:hover .arrow {
+    transform: translateX(5px);
+}
+
+/* ==================== 响应式调整 ==================== */
+@media (max-width: 768px) {
+    .top-bar {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 10px;
+    }
+
+    .score-panel,
+    .ranking-panel {
+        padding: 10px 15px;
+    }
+
+    .score-value {
+        font-size: 24px;
+    }
+
+    .minimap-container {
+        top: auto;
+        bottom: 20px;
+        right: 20px;
+    }
+
+    #minimapCanvas {
+        width: 120px;
+        height: 120px;
+    }
+
+    .controls-hint {
+        display: none;
+    }
+
+    .login-card {
+        padding: 25px;
+    }
+
+    .logo-icon {
+        width: 60px;
+        height: 60px;
+        font-size: 28px;
+        margin-bottom: 15px;
+    }
+
+    .logo-title {
+        font-size: 24px;
+    }
+
+    .form-input {
+        height: 44px;
+    }
+
+    .login-btn {
+        height: 48px;
+    }
+}
+
+/* ==================== 排行榜面板样式 ==================== */
+.leaderboard-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.8);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 2000;
+    backdrop-filter: blur(5px);
+}
+
+.leaderboard-overlay.show {
+    display: flex;
+}
+
+.leaderboard-container {
+    width: 100%;
+    max-width: 500px;
+    background: rgba(26, 26, 46, 0.95);
+    border-radius: 20px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+    overflow: hidden;
+}
+
+.leaderboard-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 20px 25px;
+    background: rgba(255, 107, 107, 0.1);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.leaderboard-header h2 {
+    color: #fff;
+    font-size: 20px;
+    margin: 0;
+}
+
+.close-btn {
+    width: 32px;
+    height: 32px;
+    border: none;
+    background: rgba(255, 255, 255, 0.1);
+    color: #fff;
+    font-size: 24px;
+    border-radius: 8px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.3s ease;
+}
+
+.close-btn:hover {
+    background: rgba(255, 255, 255, 0.2);
+}
+
+/* 当前玩家排名 */
+.player-rank-section {
+    padding: 20px 25px;
+}
+
+.player-rank-card {
+    display: flex;
+    align-items: center;
+    background: linear-gradient(135deg, rgba(255, 107, 107, 0.2), rgba(78, 205, 196, 0.2));
+    border-radius: 12px;
+    padding: 15px 20px;
+    border: 1px solid rgba(255, 107, 107, 0.3);
+}
+
+.rank-badge {
+    width: 45px;
+    height: 45px;
+    background: linear-gradient(135deg, #ff6b6b, #ee5a5a);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    font-size: 18px;
+    font-weight: bold;
+    margin-right: 15px;
+    box-shadow: 0 4px 15px rgba(255, 107, 107, 0.4);
+}
+
+.player-info {
+    flex: 1;
+}
+
+.player-name {
+    color: #fff;
+    font-size: 16px;
+    font-weight: bold;
+}
+
+.player-score {
+    color: #4ecdc4;
+    font-size: 14px;
+}
+
+.rank-trend {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+}
+
+.trend-icon {
+    font-size: 18px;
+}
+
+.trend-text {
+    font-size: 11px;
+    color: rgba(255, 255, 255, 0.7);
+}
+
+.trend-up {
+    color: #2ecc71;
+}
+
+.trend-down {
+    color: #e74c3c;
+}
+
+.trend-same {
+    color: rgba(255, 255, 255, 0.5);
+}
+
+/* 标签页 */
+.leaderboard-tabs {
+    display: flex;
+    padding: 0 25px;
+    gap: 10px;
+    margin-bottom: 15px;
+}
+
+.tab-btn {
+    flex: 1;
+    padding: 10px 20px;
+    border: none;
+    border-radius: 8px;
+    background: rgba(255, 255, 255, 0.05);
+    color: rgba(255, 255, 255, 0.7);
+    font-size: 14px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.tab-btn.active {
+    background: rgba(255, 107, 107, 0.3);
+    color: #ff6b6b;
+}
+
+.tab-btn:hover {
+    background: rgba(255, 255, 255, 0.1);
+}
+
+/* 排行榜列表 */
+.leaderboard-content {
+    padding: 0 25px 25px;
+    max-height: 350px;
+    overflow-y: auto;
+}
+
+.rank-list {
+    display: none;
+}
+
+.rank-list.active {
+    display: block;
+}
+
+.rank-item {
+    display: flex;
+    align-items: center;
+    padding: 12px 15px;
+    border-radius: 10px;
+    margin-bottom: 8px;
+    transition: background 0.2s ease;
+}
+
+.rank-item:hover {
+    background: rgba(255, 255, 255, 0.05);
+}
+
+.rank-item.current-player {
+    background: rgba(78, 205, 196, 0.1);
+    border: 1px solid rgba(78, 205, 196, 0.3);
+}
+
+.rank-item-top3 {
+    background: rgba(255, 189, 74, 0.1);
+}
+
+.rank-position {
+    width: 35px;
+    height: 35px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    font-weight: bold;
+    font-size: 14px;
+    margin-right: 12px;
+}
+
+.rank-position.top1 {
+    background: linear-gradient(135deg, #ffd700, #ffb700);
+    color: #000;
+}
+
+.rank-position.top2 {
+    background: linear-gradient(135deg, #c0c0c0, #a0a0a0);
+    color: #000;
+}
+
+.rank-position.top3 {
+    background: linear-gradient(135deg, #cd7f32, #b87333);
+    color: #000;
+}
+
+.rank-position.other {
+    background: rgba(255, 255, 255, 0.1);
+    color: rgba(255, 255, 255, 0.7);
+}
+
+.rank-color {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    margin-right: 12px;
+}
+
+.rank-name {
+    flex: 1;
+    color: #fff;
+    font-size: 14px;
+}
+
+.rank-score {
+    color: #4ecdc4;
+    font-size: 14px;
+    font-weight: bold;
+    font-family: 'Consolas', monospace;
+}
+
+.rank-item .rank-trend {
+    margin-left: 10px;
+}
+
+/* 滚动条样式 */
+.leaderboard-content::-webkit-scrollbar {
+    width: 6px;
+}
+
+.leaderboard-content::-webkit-scrollbar-track {
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 3px;
+}
+
+.leaderboard-content::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.2);
+    border-radius: 3px;
+}
+
+.leaderboard-content::-webkit-scrollbar-thumb:hover {
+    background: rgba(255, 255, 255, 0.3);
+}
+
+/* ==================== 响应式调整 ==================== */
+@media (max-width: 1024px) {
+    .minimap-container {
+        right: 200px;
+    }
+
+    .ranking-panel {
+        min-width: 160px;
+    }
+}
+
+@media (max-width: 800px) {
+    .minimap-container {
+        display: none;
+    }
+
+    .ranking-panel {
+        right: 20px;
+        min-width: 150px;
+    }
+}
+
+@media (max-width: 600px) {
+    .ranking-panel {
+        top: auto;
+        bottom: 100px;
+        right: 20px;
+        min-width: 140px;
+        max-height: 200px;
+        overflow-y: auto;
+    }
+
+    .ranking-panel::-webkit-scrollbar {
+        width: 4px;
+    }
+}
+
+/* ==================== 移动端触摸控件样式 ==================== */
+.mobile-controls {
+    display: none;
+}
+
+@media (max-width: 768px) {
+    .mobile-controls {
+        display: block;
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        padding: 20px;
+        pointer-events: none;
+    }
+
+    /* 虚拟摇杆 */
+    .joystick-container {
+        position: absolute;
+        bottom: 20px;
+        left: 20px;
+        width: 100px;
+        height: 100px;
+        pointer-events: auto;
+    }
+
+    .joystick-bg {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(255, 255, 255, 0.1);
+        border-radius: 50%;
+        border: 2px solid rgba(255, 255, 255, 0.2);
+        backdrop-filter: blur(10px);
+    }
+
+    .joystick-stick {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: 50px;
+        height: 50px;
+        background: linear-gradient(135deg, rgba(78, 205, 196, 0.8), rgba(64, 196, 182, 0.8));
+        border-radius: 50%;
+        transform: translate(-50%, -50%);
+        box-shadow: 0 4px 20px rgba(78, 205, 196, 0.5);
+        transition: transform 0.05s ease;
+        pointer-events: none;
+    }
+
+    /* 分裂按钮 */
+    .split-button {
+        position: absolute;
+        bottom: 20px;
+        right: 20px;
+        width: 80px;
+        height: 80px;
+        background: linear-gradient(135deg, rgba(255, 107, 107, 0.9), rgba(238, 90, 90, 0.9));
+        border: none;
+        border-radius: 50%;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        pointer-events: auto;
+        box-shadow: 0 6px 25px rgba(255, 107, 107, 0.6);
+        transition: transform 0.2s ease;
+        touch-action: none;
+    }
+
+    .split-button:active {
+        transform: scale(0.95);
+    }
+
+    .split-button:disabled {
+        background: rgba(100, 100, 100, 0.7);
+        box-shadow: none;
+    }
+
+    .split-icon {
+        font-size: 28px;
+    }
+
+    .split-cooldown {
+        font-size: 12px;
+        color: #fff;
+        font-weight: bold;
+        margin-top: 2px;
+    }
+
+    /* 隐藏桌面端控制提示 */
+    .controls-hint {
+        display: none;
+    }
+}
+
+@media (max-width: 480px) {
+    .joystick-container {
+        width: 90px;
+        height: 90px;
+        bottom: 15px;
+        left: 15px;
+    }
+
+    .joystick-stick {
+        width: 45px;
+        height: 45px;
+    }
+
+    .split-button {
+        width: 70px;
+        height: 70px;
+        bottom: 15px;
+        right: 15px;
+    }
+
+    .split-icon {
+        font-size: 24px;
+    }
+}

@@ -1,0 +1,16 @@
+{
+  "name": "ball-ball-multiplayer",
+  "version": "1.0.0",
+  "description": "球球大作战多人在线游戏 - 服务器端",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "keywords": ["game", "websocket", "multiplayer"],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "ws": "^8.14.2"
+  }
+}

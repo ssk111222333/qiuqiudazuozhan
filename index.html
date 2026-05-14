@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>球球大作战 - 多人竞技游戏</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <!-- 登录界面 -->
+    <div class="login-overlay" id="loginOverlay">
+        <div class="login-container">
+            <div class="login-card">
+                <!-- Logo区域 -->
+                <div class="login-logo">
+                    <div class="logo-icon">🎮</div>
+                    <h1 class="logo-title">球球大作战</h1>
+                    <p class="logo-subtitle">多人竞技游戏</p>
+                </div>
+
+                <!-- 登录表单 -->
+                <form id="loginForm" novalidate>
+                    <!-- 用户名输入 -->
+                    <div class="form-group">
+                        <label for="username" class="form-label">用户名</label>
+                        <div class="input-wrapper">
+                            <input type="text" id="username" class="form-input" placeholder="请输入用户名"
+                                autocomplete="username" required>
+                            <span class="input-icon">👤</span>
+                        </div>
+                        <span class="error-text" id="usernameError"></span>
+                    </div>
+
+                    <!-- 密码输入 -->
+                    <div class="form-group">
+                        <label for="password" class="form-label">密码</label>
+                        <div class="input-wrapper">
+                            <input type="password" id="password" class="form-input" placeholder="请输入密码"
+                                autocomplete="current-password" required>
+                            <span class="input-icon password-toggle" id="passwordToggle">👁</span>
+                        </div>
+                        <span class="error-text" id="passwordError"></span>
+                    </div>
+
+                    <!-- 记住我和忘记密码 -->
+                    <div class="form-options">
+                        <label class="remember-me">
+                            <input type="checkbox" id="rememberMe" class="checkbox">
+                            <span class="checkmark"></span>
+                            <span>记住我</span>
+                        </label>
+                        <a href="#" class="forgot-link" id="forgotPassword">忘记密码？</a>
+                    </div>
+
+                    <!-- 登录按钮 -->
+                    <button type="submit" class="login-btn" id="loginBtn">
+                        <span class="btn-text">登 录</span>
+                        <div class="loading-spinner"></div>
+                    </button>
+                </form>
+
+                <!-- 注册入口 -->
+                <div class="register-section">
+                    <span>还没有账号？</span>
+                    <a href="#" class="register-link" id="registerLink">立即注册</a>
+                </div>
+
+                <!-- 登录状态提示 -->
+                <div class="login-status" id="loginStatus"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 注册界面 -->
+    <div class="register-overlay" id="registerOverlay">
+        <div class="login-container">
+            <div class="login-card">
+                <!-- Logo区域 -->
+                <div class="login-logo">
+                    <div class="logo-icon">🎮</div>
+                    <h1 class="logo-title">球球大作战</h1>
+                    <p class="logo-subtitle">多人竞技游戏</p>
+                </div>
+
+                <!-- 注册表单 -->
+                <form id="registerForm" novalidate>
+                    <!-- 用户名输入 -->
+                    <div class="form-group">
+                        <label for="regUsername" class="form-label">用户名</label>
+                        <div class="input-wrapper">
+                            <input type="text" id="regUsername" class="form-input" placeholder="请输入用户名（3-20位字母数字下划线）"
+                                autocomplete="username" required>
+                            <span class="input-icon">👤</span>
+                        </div>
+                        <span class="error-text" id="regUsernameError"></span>
+                    </div>
+
+                    <!-- 邮箱输入 -->
+                    <div class="form-group">
+                        <label for="regEmail" class="form-label">邮箱</label>
+                        <div class="input-wrapper">
+                            <input type="email" id="regEmail" class="form-input" placeholder="请输入邮箱地址"
+                                autocomplete="email" required>
+                            <span class="input-icon">✉️</span>
+                        </div>
+                        <span class="error-text" id="regEmailError"></span>
+                    </div>
+
+                    <!-- 密码输入 -->
+                    <div class="form-group">
+                        <label for="regPassword" class="form-label">密码</label>
+                        <div class="input-wrapper">
+                            <input type="password" id="regPassword" class="form-input" placeholder="请输入密码（至少6位）"
+                                autocomplete="new-password" required>
+                            <span class="input-icon password-toggle" id="regPasswordToggle">👁</span>
+                        </div>
+                        <span class="error-text" id="regPasswordError"></span>
+                    </div>
+
+                    <!-- 确认密码 -->
+                    <div class="form-group">
+                        <label for="regConfirmPassword" class="form-label">确认密码</label>
+                        <div class="input-wrapper">
+                            <input type="password" id="regConfirmPassword" class="form-input" placeholder="请再次输入密码"
+                                autocomplete="new-password" required>
+                            <span class="input-icon password-toggle" id="regConfirmPasswordToggle">👁</span>
+                        </div>
+                        <span class="error-text" id="regConfirmPasswordError"></span>
+                    </div>
+
+                    <!-- 注册按钮 -->
+                    <button type="submit" class="login-btn" id="registerBtn">
+                        <span class="btn-text">注 册</span>
+                        <div class="loading-spinner"></div>
+                    </button>
+                </form>
+
+                <!-- 返回登录 -->
+                <div class="register-section">
+                    <span>已有账号？</span>
+                    <a href="#" class="register-link" id="backToLogin">返回登录</a>
+                </div>
+
+                <!-- 注册状态提示 -->
+                <div class="login-status" id="registerStatus"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 开始游戏界面 -->
+    <div class="start-game-overlay" id="startGameOverlay">
+        <div class="start-game-container">
+            <div class="start-game-card">
+                <!-- 欢迎信息 -->
+                <div class="welcome-section">
+                    <div class="logo-icon large">🎮</div>
+                    <h1 class="welcome-title">球球大作战</h1>
+                    <p class="welcome-subtitle">多人竞技游戏</p>
+                    <p class="welcome-username" id="welcomeUsername"></p>
+                </div>
+
+                <!-- 游戏说明 -->
+                <div class="game-info">
+                    <h3>游戏规则</h3>
+                    <ul>
+                        <li>🖱️ 移动鼠标控制方向</li>
+                        <li>空格键 分裂球体</li>
+                        <li>🖱️滚轮 缩放视角</li>
+                        <li>🍎 吃掉食物和小球成长</li>
+                        <li>💪 小心被更大的球吃掉</li>
+                    </ul>
+                </div>
+
+                <!-- 开始按钮 -->
+                <button class="start-btn" id="startBtn">
+                    <span>开始游戏</span>
+                    <span class="arrow">→</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 游戏主画布 -->
+    <canvas id="gameCanvas"></canvas>
+
+    <!-- 顶部信息栏 -->
+    <div class="ui-layer top-bar">
+        <div class="score-panel">
+            <div class="score-label">当前分数</div>
+            <div class="score-value" id="scoreDisplay">0</div>
+            <div class="mass-display">质量: <span id="massDisplay">10</span></div>
+        </div>
+        <div class="ranking-panel">
+            <div class="ranking-title">排行榜</div>
+            <div id="rankingList"></div>
+        </div>
+    </div>
+
+    <!-- 详细排行榜面板 -->
+    <div class="leaderboard-overlay" id="leaderboardOverlay">
+        <div class="leaderboard-container">
+            <div class="leaderboard-header">
+                <h2>🏆 排行榜</h2>
+                <button class="close-btn" id="closeLeaderboard">×</button>
+            </div>
+
+            <!-- 当前玩家排名 -->
+            <div class="player-rank-section">
+                <div class="player-rank-card">
+                    <div class="rank-badge" id="playerRankBadge">1</div>
+                    <div class="player-info">
+                        <div class="player-name" id="playerRankName">玩家</div>
+                        <div class="player-score" id="playerRankScore">0</div>
+                    </div>
+                    <div class="rank-trend" id="playerRankTrend">
+                        <span class="trend-icon">→</span>
+                        <span class="trend-text">持平</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 排行榜列表 -->
+            <div class="leaderboard-tabs">
+                <button class="tab-btn active" data-tab="top">TOP 10</button>
+                <button class="tab-btn" data-tab="around">附近玩家</button>
+            </div>
+
+            <div class="leaderboard-content">
+                <!-- TOP 10 列表 -->
+                <div class="rank-list active" id="topRankList">
+                    <!-- 动态生成 -->
+                </div>
+
+                <!-- 附近玩家列表 -->
+                <div class="rank-list" id="aroundRankList">
+                    <!-- 动态生成 -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 小地图容器 -->
+    <div class="minimap-container">
+        <canvas id="minimapCanvas"></canvas>
+    </div>
+
+    <!-- 控制提示 -->
+    <div class="controls-hint">
+        <div class="control-item">
+            <span class="key-badge">鼠标</span>
+            <span>移动方向</span>
+        </div>
+        <div class="control-item">
+            <span class="key-badge">空格</span>
+            <span>分裂</span>
+        </div>
+        <div class="control-item">
+            <span class="key-badge">滚轮</span>
+            <span>缩放</span>
+        </div>
+    </div>
+
+    <!-- 游戏结束界面 -->
+    <div class="game-over-overlay" id="gameOverOverlay">
+        <div class="game-over-content">
+            <div class="game-over-title">游戏结束</div>
+            <div class="game-over-stats">最终得分: <span id="finalScore">0</span></div>
+            <div class="game-over-buttons">
+                <button class="restart-btn" onclick="restartGame()">再来一局</button>
+                <button class="home-btn" onclick="goToStartScreen()">返回主页</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 移动端触摸控件 -->
+    <div class="mobile-controls">
+        <!-- 虚拟摇杆 -->
+        <div class="joystick-container" id="joystickContainer">
+            <div class="joystick-bg" id="joystickBg"></div>
+            <div class="joystick-stick" id="joystickStick"></div>
+        </div>
+
+        <!-- 分裂按钮 -->
+        <button class="split-button" id="splitButton">
+            <span class="split-icon">💥</span>
+            <span class="split-cooldown" id="splitCooldown"></span>
+        </button>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+
+</html>

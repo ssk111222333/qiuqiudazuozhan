@@ -1,0 +1,884 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>球球大作战 - 多人在线版</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            overflow: hidden;
+            background: #1a1a2e;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        canvas {
+            display: block;
+        }
+
+        .connection-status {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0, 0, 0, 0.8);
+            border-radius: 25px;
+            padding: 10px 30px;
+            color: #fff;
+            font-size: 14px;
+            z-index: 1000;
+            display: none;
+        }
+
+        .status-connected {
+            background: rgba(78, 205, 196, 0.9);
+            display: block;
+        }
+
+        .status-disconnected {
+            background: rgba(255, 107, 107, 0.9);
+            display: block;
+            animation: pulse 1s infinite;
+        }
+
+        .status-connecting {
+            background: rgba(255, 159, 67, 0.9);
+            display: block;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.6; }
+        }
+
+        .info-panel {
+            position: fixed;
+            top: 80px;
+            left: 20px;
+            background: rgba(0, 0, 0, 0.7);
+            border-radius: 12px;
+            padding: 15px;
+            color: #fff;
+            font-size: 13px;
+            line-height: 1.8;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            min-width: 220px;
+        }
+
+        .info-title {
+            font-size: 16px;
+            font-weight: bold;
+            margin-bottom: 10px;
+            color: #ff6b6b;
+        }
+
+        .info-row {
+            display: flex;
+            justify-content: space-between;
+            margin: 4px 0;
+        }
+
+        .info-label {
+            color: rgba(255, 255, 255, 0.6);
+        }
+
+        .info-value {
+            color: #4ecdc4;
+            font-weight: bold;
+            font-family: 'Consolas', monospace;
+        }
+
+        .controls-hint {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0, 0, 0, 0.7);
+            border-radius: 25px;
+            padding: 10px 25px;
+            color: rgba(255, 255, 255, 0.8);
+            font-size: 12px;
+            display: flex;
+            gap: 20px;
+        }
+
+        .key-badge {
+            background: linear-gradient(145deg, #444, #333);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 5px;
+            padding: 3px 8px;
+            font-size: 11px;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <div class="connection-status status-connecting" id="connectionStatus">
+        连接中...
+    </div>
+
+    <canvas id="gameCanvas"></canvas>
+
+    <div class="info-panel">
+        <div class="info-title">游戏信息</div>
+        <div class="info-row">
+            <span class="info-label">延迟:</span>
+            <span class="info-value" id="latency">0ms</span>
+        </div>
+        <div class="info-row">
+            <span class="info-label">Tick:</span>
+            <span class="info-value" id="tickCount">0</span>
+        </div>
+        <div class="info-row">
+            <span class="info-label">玩家数:</span>
+            <span class="info-value" id="playerCount">0</span>
+        </div>
+        <div class="info-row">
+            <span class="info-label">FPS:</span>
+            <span class="info-value" id="fpsDisplay">0</span>
+        </div>
+    </div>
+
+    <div class="controls-hint">
+        <div><span class="key-badge">鼠标</span> 移动</div>
+        <div><span class="key-badge">空格</span> 分裂</div>
+        <div><span class="key-badge">滚轮</span> 缩放</div>
+    </div>
+
+    <script>
+        // ==================== 网络客户端类 ====================
+        class NetworkClient {
+            constructor(game) {
+                this.game = game;
+                this.ws = null;
+                this.playerId = null;
+                this.playerName = null;
+                this.serverConfig = null;
+                this.connected = false;
+                this.connecting = false;
+                this.reconnectAttempts = 0;
+                this.maxReconnectAttempts = 10;
+                this.reconnectDelay = 1000;
+                this.lastPingTime = 0;
+                this.latency = 0;
+                this.lastSequence = 0;
+                
+                // 延迟补偿
+                this.clientTimeOffset = 0;
+                this.inputQueue = [];
+                this.pendingInputs = new Map();
+                
+                this.connect();
+            }
+
+            /**
+             * 连接到服务器
+             */
+            connect() {
+                if (this.connecting || this.connected) return;
+                
+                this.connecting = true;
+                this.updateConnectionStatus('connecting');
+                
+                const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+                const wsUrl = `${protocol}//${window.location.host}`;
+                
+                console.log(`连接到服务器: ${wsUrl}`);
+                
+                try {
+                    this.ws = new WebSocket(wsUrl);
+                    
+                    this.ws.onopen = () => this.handleOpen();
+                    this.ws.onmessage = (event) => this.handleMessage(event);
+                    this.ws.onclose = () => this.handleClose();
+                    this.ws.onerror = (error) => this.handleError(error);
+                } catch (error) {
+                    console.error('WebSocket连接失败:', error);
+                    this.scheduleReconnect();
+                }
+            }
+
+            /**
+             * 处理连接成功
+             */
+            handleOpen() {
+                console.log('WebSocket连接成功');
+                this.connected = true;
+                this.connecting = false;
+                this.reconnectAttempts = 0;
+                this.updateConnectionStatus('connected');
+            }
+
+            /**
+             * 处理服务器消息
+             */
+            handleMessage(event) {
+                try {
+                    const message = JSON.parse(event.data);
+                    
+                    switch (message.type) {
+                        case 'welcome':
+                            this.handleWelcome(message);
+                            break;
+                            
+                        case 'gameState':
+                            this.handleGameState(message);
+                            break;
+                            
+                        case 'pong':
+                            this.handlePong(message);
+                            break;
+                            
+                        case 'splitAck':
+                            this.handleSplitAck(message);
+                            break;
+                            
+                        case 'eaten':
+                            this.handleEaten(message);
+                            break;
+                            
+                        case 'merge':
+                            this.handleMerge(message);
+                            break;
+                            
+                        case 'error':
+                            console.error('服务器错误:', message.message);
+                            break;
+                    }
+                } catch (error) {
+                    console.error('消息解析错误:', error);
+                }
+            }
+
+            /**
+             * 处理欢迎消息
+             */
+            handleWelcome(message) {
+                this.playerId = message.playerId;
+                this.playerName = message.playerName;
+                this.serverConfig = message.config;
+                
+                console.log(`欢迎加入游戏! 你是 ${this.playerName} (${this.playerId})`);
+                
+                this.game.initPlayer(this.playerId, this.playerName);
+            }
+
+            /**
+             * 处理游戏状态更新（延迟补偿核心）
+             */
+            handleGameState(message) {
+                const serverTime = message.timestamp;
+                const receiveTime = performance.now();
+                
+                // 计算延迟
+                this.latency = (receiveTime - serverTime) / 2;
+                
+                // 更新客户端时间偏移
+                this.clientTimeOffset = receiveTime - serverTime - this.latency;
+                
+                // 应用延迟补偿：处理待确认的输入
+                this.processPendingInputs(message);
+                
+                // 更新游戏状态（带插值）
+                this.game.updateGameState(message, this.latency);
+                
+                // 更新UI
+                document.getElementById('latency').textContent = `${Math.round(this.latency)}ms`;
+                document.getElementById('tickCount').textContent = message.tick;
+                document.getElementById('playerCount').textContent = 
+                    message.players.length + message.splitBalls.length;
+            }
+
+            /**
+             * 处理待确认的输入
+             */
+            processPendingInputs(serverState) {
+                // 检查是否有未确认的输入需要回滚
+                for (const [seq, input] of this.pendingInputs) {
+                    if (serverState.tick >= input.confirmedTick) {
+                        this.pendingInputs.delete(seq);
+                    }
+                }
+            }
+
+            /**
+             * 处理Pong响应
+             */
+            handlePong(message) {
+                const now = performance.now();
+                this.latency = now - message.timestamp;
+                this.lastPingTime = now;
+            }
+
+            /**
+             * 处理分裂确认
+             */
+            handleSplitAck(message) {
+                if (message.success) {
+                    console.log(`分裂成功! 新球ID: ${message.ballId}`);
+                }
+            }
+
+            /**
+             * 处理被吃事件
+             */
+            handleEaten(message) {
+                console.log(`被 ${message.by} 吃掉了!`);
+                this.game.handleEaten();
+            }
+
+            /**
+             * 处理合并事件
+             */
+            handleMerge(message) {
+                console.log(`球 ${message.preyId} 已合并到 ${message.ballId}`);
+            }
+
+            /**
+             * 处理断开连接
+             */
+            handleClose() {
+                console.log('WebSocket连接断开');
+                this.connected = false;
+                this.connecting = false;
+                this.updateConnectionStatus('disconnected');
+                this.scheduleReconnect();
+            }
+
+            /**
+             * 处理错误
+             */
+            handleError(error) {
+                console.error('WebSocket错误:', error);
+            }
+
+            /**
+             * 计划重连
+             */
+            scheduleReconnect() {
+                if (this.reconnectAttempts >= this.maxReconnectAttempts) {
+                    console.log('达到最大重连次数，停止重连');
+                    return;
+                }
+                
+                this.reconnectAttempts++;
+                const delay = this.reconnectDelay * Math.pow(2, this.reconnectAttempts - 1);
+                
+                console.log(`${delay}ms后尝试第${this.reconnectAttempts}次重连...`);
+                
+                setTimeout(() => {
+                    if (!this.connected) {
+                        this.connect();
+                    }
+                }, delay);
+            }
+
+            /**
+             * 发送消息到服务器
+             */
+            send(message) {
+                if (this.ws && this.ws.readyState === WebSocket.OPEN) {
+                    this.ws.send(JSON.stringify(message));
+                }
+            }
+
+            /**
+             * 发送位置更新（带序列号和延迟补偿）
+             */
+            sendPosition(x, y) {
+                const sequence = ++this.lastSequence;
+                const timestamp = performance.now();
+                
+                // 保存到待确认队列
+                this.pendingInputs.set(sequence, {
+                    x, y,
+                    timestamp,
+                    confirmedTick: null
+                });
+                
+                this.send({
+                    type: 'position',
+                    x: x,
+                    y: y,
+                    sequence: sequence,
+                    timestamp: timestamp
+                });
+                
+                return sequence;
+            }
+
+            /**
+             * 发送分裂请求
+             */
+            sendSplit(angle) {
+                this.send({
+                    type: 'split',
+                    angle: angle
+                });
+            }
+
+            /**
+             * 发送Ping
+             */
+            sendPing() {
+                this.send({
+                    type: 'ping',
+                    timestamp: performance.now()
+                });
+            }
+
+            /**
+             * 发送重生请求
+             */
+            sendRespawn() {
+                this.send({
+                    type: 'respawn'
+                });
+            }
+
+            /**
+             * 更新连接状态显示
+             */
+            updateConnectionStatus(status) {
+                const element = document.getElementById('connectionStatus');
+                element.className = 'connection-status';
+                
+                switch (status) {
+                    case 'connected':
+                        element.classList.add('status-connected');
+                        element.textContent = '已连接';
+                        setTimeout(() => {
+                            element.style.display = 'none';
+                        }, 2000);
+                        break;
+                        
+                    case 'disconnected':
+                        element.classList.add('status-disconnected');
+                        element.textContent = '连接断开，正在重连...';
+                        element.style.display = 'block';
+                        break;
+                        
+                    case 'connecting':
+                        element.classList.add('status-connecting');
+                        element.textContent = '连接中...';
+                        element.style.display = 'block';
+                        break;
+                }
+            }
+        }
+
+        // ==================== 游戏客户端类 ====================
+        class Game {
+            constructor() {
+                this.canvas = document.getElementById('gameCanvas');
+                this.ctx = this.canvas.getContext('2d');
+                
+                this.resize();
+                window.addEventListener('resize', () => this.resize());
+                
+                // 游戏状态
+                this.players = new Map();
+                this.splitBalls = new Map();
+                this.foods = [];
+                this.myPlayer = null;
+                this.myId = null;
+                
+                // 相机
+                this.camera = {
+                    x: 0,
+                    y: 0,
+                    zoom: 1,
+                    targetZoom: 1
+                };
+                
+                // 输入
+                this.mouseX = 0;
+                this.mouseY = 0;
+                
+                // 预测
+                this.predictedPosition = { x: 0, y: 0 };
+                
+                // FPS
+                this.lastFrameTime = 0;
+                this.frameCount = 0;
+                this.fps = 0;
+                this.lastFpsUpdate = 0;
+                
+                // 连接网络
+                this.network = new NetworkClient(this);
+                
+                this.setupEventListeners();
+                this.gameLoop();
+            }
+
+            resize() {
+                this.canvas.width = window.innerWidth;
+                this.canvas.height = window.innerHeight;
+            }
+
+            setupEventListeners() {
+                this.canvas.addEventListener('mousemove', (e) => {
+                    this.mouseX = e.clientX;
+                    this.mouseY = e.clientY;
+                });
+
+                window.addEventListener('keydown', (e) => {
+                    if (e.code === 'Space') {
+                        e.preventDefault();
+                        this.handleSplit();
+                    }
+                });
+
+                this.canvas.addEventListener('wheel', (e) => {
+                    e.preventDefault();
+                    const delta = e.deltaY > 0 ? -0.1 : 0.1;
+                    this.camera.targetZoom = Math.max(0.3, Math.min(2, this.camera.targetZoom + delta));
+                });
+            }
+
+            initPlayer(id, name) {
+                this.myId = id;
+                this.myPlayer = {
+                    id: id,
+                    name: name,
+                    x: 2500,
+                    y: 2500,
+                    radius: 20,
+                    color: '#ff6b6b',
+                    targetX: 2500,
+                    targetY: 2500
+                };
+                this.predictedPosition = { x: 2500, y: 2500 };
+            }
+
+            /**
+             * 处理分裂
+             */
+            handleSplit() {
+                if (!this.myPlayer) return;
+                
+                const centerX = this.canvas.width / 2;
+                const centerY = this.canvas.height / 2;
+                const angle = Math.atan2(this.mouseY - centerY, this.mouseX - centerX);
+                
+                this.network.sendSplit(angle);
+            }
+
+            /**
+             * 处理被吃
+             */
+            handleEaten() {
+                // 显示游戏结束（简化版）
+                alert('你被其他玩家吃掉了!');
+                this.network.sendRespawn();
+            }
+
+            /**
+             * 更新游戏状态（带插值）
+             */
+            updateGameState(state, latency) {
+                // 更新玩家
+                for (const playerData of state.players) {
+                    if (playerData.id === this.myId) {
+                        // 我的玩家：使用延迟补偿的位置
+                        const serverX = playerData.x;
+                        const serverY = playerData.y;
+                        
+                        // 插值到服务器位置
+                        if (this.myPlayer) {
+                            this.myPlayer.x += (serverX - this.myPlayer.x) * 0.3;
+                            this.myPlayer.y += (serverY - this.myPlayer.y) * 0.3;
+                            this.myPlayer.radius = playerData.radius;
+                        }
+                    } else {
+                        // 其他玩家：平滑插值
+                        if (this.players.has(playerData.id)) {
+                            const player = this.players.get(playerData.id);
+                            player.targetX = playerData.x;
+                            player.targetY = playerData.y;
+                            player.name = playerData.name;
+                            player.radius = playerData.radius;
+                            player.color = playerData.color;
+                            
+                            // 位置插值
+                            player.x += (player.targetX - player.x) * 0.2;
+                            player.y += (player.targetY - player.y) * 0.2;
+                        } else {
+                            this.players.set(playerData.id, {
+                                x: playerData.x,
+                                y: playerData.y,
+                                targetX: playerData.x,
+                                targetY: playerData.y,
+                                name: playerData.name,
+                                radius: playerData.radius,
+                                color: playerData.color
+                            });
+                        }
+                    }
+                }
+
+                // 移除离开的玩家
+                for (const [id] of this.players) {
+                    if (!state.players.find(p => p.id === id)) {
+                        this.players.delete(id);
+                    }
+                }
+
+                // 更新分裂球
+                for (const ballData of state.splitBalls) {
+                    if (this.splitBalls.has(ballData.id)) {
+                        const ball = this.splitBalls.get(ballData.id);
+                        ball.targetX = ballData.x;
+                        ball.targetY = ballData.y;
+                        ball.radius = ballData.radius;
+                        
+                        ball.x += (ball.targetX - ball.x) * 0.2;
+                        ball.y += (ball.targetY - ball.y) * 0.2;
+                    } else {
+                        this.splitBalls.set(ballData.id, {
+                            x: ballData.x,
+                            y: ballData.y,
+                            targetX: ballData.x,
+                            targetY: ballData.y,
+                            name: ballData.name,
+                            radius: ballData.radius,
+                            color: ballData.color
+                        });
+                    }
+                }
+
+                // 移除消失的球
+                for (const [id] of this.splitBalls) {
+                    if (!state.splitBalls.find(b => b.id === id)) {
+                        this.splitBalls.delete(id);
+                    }
+                }
+
+                // 更新食物
+                this.foods = state.foods;
+
+                // 更新相机
+                if (this.myPlayer) {
+                    this.camera.x = this.myPlayer.x;
+                    this.camera.y = this.myPlayer.y;
+                }
+
+                this.camera.zoom += (this.camera.targetZoom - this.camera.zoom) * 0.1;
+            }
+
+            /**
+             * 更新输入
+             */
+            updateInput() {
+                if (!this.myPlayer || !this.network.connected) return;
+
+                const centerX = this.canvas.width / 2;
+                const centerY = this.canvas.height / 2;
+                const dx = this.mouseX - centerX;
+                const dy = this.mouseY - centerY;
+                const dist = Math.sqrt(dx * dx + dy * dy);
+
+                if (dist > 5) {
+                    const speed = 5 / Math.sqrt(this.myPlayer.radius / 20);
+                    const targetX = this.myPlayer.x + (dx / dist) * speed;
+                    const targetY = this.myPlayer.y + (dy / dist) * speed;
+                    
+                    // 客户端预测
+                    this.predictedPosition.x = targetX;
+                    this.predictedPosition.y = targetY;
+                    
+                    // 发送位置到服务器
+                    this.network.sendPosition(targetX, targetY);
+                    
+                    // 本地预测更新（会被服务器校正）
+                    this.myPlayer.x = targetX;
+                    this.myPlayer.y = targetY;
+                }
+            }
+
+            /**
+             * 计算FPS
+             */
+            calculateFPS(currentTime) {
+                this.frameCount++;
+                if (currentTime - this.lastFpsUpdate >= 1000) {
+                    this.fps = this.frameCount;
+                    this.frameCount = 0;
+                    this.lastFpsUpdate = currentTime;
+                    document.getElementById('fpsDisplay').textContent = this.fps;
+                }
+            }
+
+            /**
+             * 绘制背景
+             */
+            drawBackground() {
+                this.ctx.fillStyle = '#1a1a2e';
+                this.ctx.fillRect(0, 0, this.canvas.width, this.canvas.height);
+
+                // 网格
+                const gridSize = 100;
+                this.ctx.strokeStyle = 'rgba(255, 255, 255, 0.05)';
+                this.ctx.lineWidth = 1;
+
+                const startX = Math.floor((this.camera.x - this.canvas.width / 2 / this.camera.zoom) / gridSize) * gridSize;
+                const startY = Math.floor((this.camera.y - this.canvas.height / 2 / this.camera.zoom) / gridSize) * gridSize;
+                const endX = this.camera.x + this.canvas.width / 2 / this.camera.zoom;
+                const endY = this.camera.y + this.canvas.height / 2 / this.camera.zoom;
+
+                for (let x = startX; x < endX; x += gridSize) {
+                    if (x >= 0 && x <= 5000) {
+                        const screenX = (x - this.camera.x) * this.camera.zoom + this.canvas.width / 2;
+                        this.ctx.beginPath();
+                        this.ctx.moveTo(screenX, 0);
+                        this.ctx.lineTo(screenX, this.canvas.height);
+                        this.ctx.stroke();
+                    }
+                }
+
+                for (let y = startY; y < endY; y += gridSize) {
+                    if (y >= 0 && y <= 5000) {
+                        const screenY = (y - this.camera.y) * this.camera.zoom + this.canvas.height / 2;
+                        this.ctx.beginPath();
+                        this.ctx.moveTo(0, screenY);
+                        this.ctx.lineTo(this.canvas.width, screenY);
+                        this.ctx.stroke();
+                    }
+                }
+
+                // 边界
+                const topLeft = {
+                    x: (0 - this.camera.x) * this.camera.zoom + this.canvas.width / 2,
+                    y: (0 - this.camera.y) * this.camera.zoom + this.canvas.height / 2
+                };
+                const bottomRight = {
+                    x: (5000 - this.camera.x) * this.camera.zoom + this.canvas.width / 2,
+                    y: (5000 - this.camera.y) * this.camera.zoom + this.canvas.height / 2
+                };
+
+                this.ctx.strokeStyle = '#ff4757';
+                this.ctx.lineWidth = 3;
+                this.ctx.strokeRect(topLeft.x, topLeft.y, bottomRight.x - topLeft.x, bottomRight.y - topLeft.y);
+            }
+
+            /**
+             * 绘制食物
+             */
+            drawFoods() {
+                for (const food of this.foods) {
+                    const screenX = (food.x - this.camera.x) * this.camera.zoom + this.canvas.width / 2;
+                    const screenY = (food.y - this.camera.y) * this.camera.zoom + this.canvas.height / 2;
+                    const screenRadius = food.radius * this.camera.zoom;
+
+                    if (screenX < -50 || screenX > this.canvas.width + 50 ||
+                        screenY < -50 || screenY > this.canvas.height + 50) {
+                        continue;
+                    }
+
+                    this.ctx.beginPath();
+                    this.ctx.arc(screenX, screenY, screenRadius, 0, Math.PI * 2);
+                    this.ctx.fillStyle = food.color;
+                    this.ctx.fill();
+                }
+            }
+
+            /**
+             * 绘制球体
+             */
+            drawBall(x, y, radius, color, name) {
+                const screenX = (x - this.camera.x) * this.camera.zoom + this.canvas.width / 2;
+                const screenY = (y - this.camera.y) * this.camera.zoom + this.canvas.height / 2;
+                const screenRadius = radius * this.camera.zoom;
+
+                const gradient = this.ctx.createRadialGradient(
+                    screenX - screenRadius * 0.3,
+                    screenY - screenRadius * 0.3,
+                    0,
+                    screenX,
+                    screenY,
+                    screenRadius
+                );
+                gradient.addColorStop(0, this.lightenColor(color, 50));
+                gradient.addColorStop(1, color);
+
+                this.ctx.beginPath();
+                this.ctx.arc(screenX, screenY, screenRadius, 0, Math.PI * 2);
+                this.ctx.fillStyle = gradient;
+                this.ctx.fill();
+
+                this.ctx.strokeStyle = 'rgba(255, 255, 255, 0.5)';
+                this.ctx.lineWidth = 2;
+                this.ctx.stroke();
+
+                if (screenRadius > 15) {
+                    this.ctx.fillStyle = '#fff';
+                    this.ctx.font = `bold ${Math.max(12, screenRadius * 0.4)}px Arial`;
+                    this.ctx.textAlign = 'center';
+                    this.ctx.textBaseline = 'middle';
+                    this.ctx.fillText(name, screenX, screenY);
+                }
+            }
+
+            lightenColor(color, percent) {
+                const num = parseInt(color.replace('#', ''), 16);
+                const amt = Math.round(2.55 * percent);
+                const R = Math.min(255, (num >> 16) + amt);
+                const G = Math.min(255, ((num >> 8) & 0x00FF) + amt);
+                const B = Math.min(255, (num & 0x0000FF) + amt);
+                return `rgb(${R}, ${G}, ${B})`;
+            }
+
+            /**
+             * 绘制
+             */
+            draw() {
+                this.drawBackground();
+                this.drawFoods();
+
+                // 绘制其他玩家
+                for (const [id, player] of this.players) {
+                    this.drawBall(player.x, player.y, player.radius, player.color, player.name);
+                }
+
+                // 绘制分裂球
+                for (const [id, ball] of this.splitBalls) {
+                    this.drawBall(ball.x, ball.y, ball.radius, ball.color, ball.name);
+                }
+
+                // 绘制自己
+                if (this.myPlayer) {
+                    this.drawBall(this.myPlayer.x, this.myPlayer.y, this.myPlayer.radius, this.myPlayer.color, this.myPlayer.name);
+                }
+            }
+
+            /**
+             * 游戏循环
+             */
+            gameLoop() {
+                const currentTime = performance.now();
+                
+                this.updateInput();
+                this.calculateFPS(currentTime);
+                this.draw();
+                
+                // 定期发送Ping
+                if (this.network.connected && this.frameCount % 60 === 0) {
+                    this.network.sendPing();
+                }
+                
+                requestAnimationFrame(() => this.gameLoop());
+            }
+        }
+
+        // 启动游戏
+        window.onload = () => {
+            new Game();
+        };
+    </script>
+</body>
+</html>
